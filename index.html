@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Desk x Shopify</title>
+<script src="https://artifactcdn.diabrowser.engineering/ajax/libs/Chart.js/chart.umd.js"></script>
+<style>
+  :root{
+    --bg:#f4f5f7;--card:#ffffff;--ink:#1f2430;--muted:#7a8190;--line:#e6e8ec;
+    --blue:#2f6df6;--nav:#2f6df6;--sidebar:#1f2633;--sidebar-ic:#8b93a4;
+    --blue-soft:#eaf1ff;--green:#22b07d;--orange:#e07a2a;
+    --radius:14px;--nav-h:52px;--side-w:56px;
+    --shadow:0 1px 2px rgba(20,28,48,.04),0 8px 24px rgba(20,28,48,.05);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
+  /* Top nav */
+  .topnav{position:sticky;top:0;z-index:40;height:var(--nav-h);background:var(--nav);color:#fff;display:flex;align-items:center;padding:0 16px;gap:22px;}
+  .topnav .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;}
+  .topnav .logo .dot{width:22px;height:22px;border-radius:6px;background:#fff;color:var(--nav);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;}
+  .topnav .logo .demo{font-size:10px;font-weight:600;background:rgba(255,255,255,.18);padding:2px 7px;border-radius:5px;letter-spacing:.06em;}
+  .topnav .nav-items{display:flex;align-items:center;gap:20px;margin-left:14px;}
+  .topnav .nav-items a{color:#eaf1ff;text-decoration:none;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;opacity:.92;}
+  .topnav .warn{color:#ffcf4d;font-size:11px;}
+  .topnav .right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+  .topnav .profile{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;}
+  .topnav .profile .av{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+  .topnav .bell{font-size:15px;opacity:.92;cursor:pointer;}
+  .topnav .chatbtn{background:#fff;color:var(--nav);font-size:12px;font-weight:700;padding:6px 14px;border-radius:7px;cursor:pointer;}
+  @media(max-width:880px){.topnav .nav-items{display:none;}}
+  /* Sidebar */
+  .sidebar{position:fixed;top:var(--nav-h);left:0;bottom:0;width:var(--side-w);z-index:30;background:var(--sidebar);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;}
+  .sidebar .sic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--sidebar-ic);font-size:18px;cursor:pointer;transition:.15s;}
+  .sidebar .sic:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .sidebar .sic.active{background:rgba(47,109,246,.22);color:#fff;}
+  .sidebar .sep{flex:1;}
+  @media(max-width:880px){.sidebar{display:none;}}
+  /* Shell */
+  .shell{margin-left:var(--side-w);padding:20px 24px 70px;}
+  @media(max-width:880px){.shell{margin-left:0;}}
+  /* Header */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .title{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;letter-spacing:-.01em;}
+  .title .chk{width:26px;height:26px;border-radius:7px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .topicons{display:flex;gap:14px;color:var(--muted);}
+  .topicons span{width:34px;height:34px;border-radius:9px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+  /* Filters */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px;}
+  .select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 12px;font-size:13px;color:var(--ink);box-shadow:var(--shadow);cursor:pointer;min-width:150px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a8190' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;}
+  .select.range{font-weight:600;}
+  .funnel{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer;}
+  /* Hero attribution */
+  .attrib-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px;}
+  @media(max-width:980px){.attrib-row{grid-template-columns:1fr;}}
+  .hero{border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;color:#fff;min-width:0;}
+  .hero.bot{background:linear-gradient(135deg,#2f6df6,#5b8cff);}
+  .hero.cart{background:linear-gradient(135deg,#e07a2a,#f0a84e);}
+  .hero.total{background:#ffffff;color:var(--ink);border:1px solid var(--line);}
+  .attrib-row.single{grid-template-columns:1fr;}
+  .attrib-row.two{grid-template-columns:1fr 1fr;}
+  @media(max-width:880px){.attrib-row.two{grid-template-columns:1fr;}}
+  /* Context bar (influenciado total) */
+  .ctxbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 20px;margin-bottom:18px;}
+  .ctxbar .ctxlabel{display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--ink);}
+  .ctxbar .ctxlabel .ic{width:28px;height:28px;border-radius:8px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:15px;margin-right:10px;}
+  .ctxbar .ctxval{font-size:20px;font-weight:800;letter-spacing:-.01em;margin-left:auto;}
+  .ctxbar .ctxval small{font-size:12px;font-weight:600;color:var(--muted);}
+  .ctxbar .ctxsub{font-size:12px;color:var(--muted);}
+  /* Mini metrics (efectividad bot) */
+  .mini-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px;}
+  @media(max-width:880px){.mini-row{grid-template-columns:1fr;}}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;min-width:0;}
+  .mini .mtop{display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+  .mini .mtop .help{background:var(--blue-soft);color:var(--blue);}
+  .mini .mval{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:8px 0 4px;}
+  .mini .mval.g{color:var(--green);}
+  .mini .mval.b{color:var(--blue);}
+  .mini .msub{font-size:12px;color:var(--muted);line-height:1.4;}
+  .mini .msub .pos{color:var(--green);font-weight:700;}
+  .hero.wide{padding:26px 28px;background:linear-gradient(135deg,#1f9d6b,#3fc28a);color:#fff;border:none;}
+  .hero.wide .hic{background:rgba(255,255,255,.22);}
+  .hero.wide .hval{font-size:42px;}
+  .hero.wide .hsub{font-size:14px;opacity:.96;}
+  .hero .htop{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:10px;opacity:.96;}
+  .hero .hic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .hero.total .hic{background:var(--blue-soft);}
+  .hero .hval{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.02;}
+  .hero .hval small{font-size:15px;font-weight:600;opacity:.8;}
+  .hero .hsub{font-size:13px;opacity:.94;margin-top:10px;}
+  .hero .hsub b{font-weight:700;}
+  .hero.total .hsub{color:var(--muted);}
+  /* Split bar */
+  .splitcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 24px;}
+  .splitcard h3{margin:0 0 16px;font-size:15px;font-weight:700;}
+  .chart-wrap{position:relative;width:100%;height:clamp(220px,32vh,300px);overflow:hidden;}
+  .note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5;}
+  /* Tooltip help icon */
+  .help{display:inline-flex;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.28);color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;margin-left:7px;cursor:help;position:relative;vertical-align:middle;}
+  .card .help,.hero.total .help,.ctxbar .help{background:var(--blue-soft);color:var(--blue);}
+  .help .tip{
+    visibility:hidden;opacity:0;transition:opacity .15s;
+    position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);
+    width:300px;background:#1f2633;color:#fff;font-size:12px;font-weight:400;
+    line-height:1.45;text-align:left;padding:11px 13px;border-radius:9px;
+    box-shadow:0 8px 24px rgba(20,28,48,.22);z-index:50;letter-spacing:0;
+  }
+  .help .tip .ep{display:block;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.15);font-size:11px;line-height:1.7;color:#cdd6e4;}
+  .help .tip .ep code{background:rgba(255,255,255,.12);color:#aecbff;padding:1px 5px;border-radius:4px;font-size:10.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .help .tip .ep i{color:#ffcf4d;font-style:normal;}
+  .help .tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1f2633;}
+  .help:hover .tip{visibility:visible;opacity:1;}
+  /* Two-col row */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;}
+  @media(max-width:880px){.row2{grid-template-columns:1fr;}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 24px;min-width:0;display:flex;flex-direction:column;}
+  .card h3{margin:0 0 4px;font-size:15px;font-weight:700;}
+  .card .sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+  .card .chart-wrap{height:clamp(190px,26vh,240px);margin-top:auto;}
+  /* AOV compare */
+  .aov{display:flex;gap:22px;align-items:flex-end;margin:6px 0 4px;}
+  .aov .col{flex:1;text-align:center;}
+  .aov .bar{border-radius:10px 10px 0 0;margin:0 auto;width:70%;}
+  .aov .bar.on{background:linear-gradient(180deg,#5b8cff,#2f6df6);}
+  .aov .bar.off{background:#d3d9e3;}
+  .aov .val{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:10px;}
+  .aov .lbl{font-size:12px;color:var(--muted);margin-top:3px;}
+  .uplift{display:inline-block;background:#e4f6ee;color:var(--green);font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px;margin-top:14px;align-self:flex-start;}
+  .footer-note{font-size:11px;color:var(--muted);text-align:center;margin-top:24px;}
+</style>
+</head>
+<body>
+
+  <div class="topnav">
+    <div class="logo"><span class="dot">d</span> dereso <span class="demo">DEMO</span></div>
+    <div class="nav-items">
+      <a href="#">&#128229; Bandeja de entrada</a>
+      <a href="#">&#128202; Anal&iacute;tica &#9660;</a>
+      <a href="#">&#129513; M&oacute;dulos &#9660;</a>
+      <a href="#">&#128188; Administrador <span class="warn">&#9888;</span> &#9660;</a>
+    </div>
+    <div class="right">
+      <div class="profile"><span class="av">gc</span> gonza campos <span class="warn">&#9888;</span></div>
+      <span class="bell">&#128276;</span>
+      <span class="chatbtn">Chat</span>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sic">&#127968;</div>
+    <div class="sic">&#128188;</div>
+    <div class="sic">&#128188;</div>
+    <div class="sic active">&#128202;</div>
+    <div class="sic">&#128100;</div>
+    <div class="sep"></div>
+    <div class="sic">&#9881;</div>
+  </div>
+
+  <div class="shell">
+    <div class="topbar">
+      <div class="title"><span class="chk">&#128421;</span> Venta atribuida</div>
+      <div class="topicons"><span>&#9728;</span><span>?</span></div>
+    </div>
+
+    <div class="filters">
+      <select class="select range"><option>&Uacute;ltimos 30 d&iacute;as</option><option>&Uacute;ltimos 7 d&iacute;as</option><option>&Uacute;ltimos 90 d&iacute;as</option></select>
+      <select class="select"><option>Canal: Todos</option><option>WhatsApp</option><option>Webchat</option><option>Instagram</option></select>
+      <select class="select"><option>Tienda: Todas</option></select>
+      <div class="funnel">&#9660;</div>
+    </div>
+
+    <!-- ROI del bot + carritos -->
+    <div class="attrib-row two">
+      <div class="hero bot">
+        <div class="htop"><span class="hic">&#129302;</span> ROI del bot &mdash; retorno sobre lo contratado<span class="help">?<span class="tip">Venta atribuida al bot dividida por el costo del plan contratado. "Por cada $1 que pagas, el bot devuelve $N en venta". Es el n&uacute;mero que justifica la inversi&oacute;n, no el volumen absoluto.<span class="ep"><b>C&aacute;lculo:</b> venta_bot &divide; costo_plan<br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (venta atribuida)<br>Costo del plan: dato del contrato (manual)</span></span></span></div>
+        <div class="hval">6,4&times; <small>retorno</small></div>
+        <div class="hsub">$4.980.200 generados &divide; <b>$780.000</b> de costo mensual</div>
+      </div>
+      <div class="hero cart">
+        <div class="htop"><span class="hic">&#128722;</span> Venta por carritos recuperados<span class="help">?<span class="tip">Clientes que abandonaron un carrito (Shopify) y, tras la intervenci&oacute;n de atenci&oacute;n o un mensaje de recuperaci&oacute;n, volvieron y compraron. Plata que probablemente no exist&iacute;a sin la intervenci&oacute;n.<span class="ep"><b>Endpoints:</b><br>Shopify: <code>GET /admin/api/2024-04/checkouts.json</code> (carritos abandonados)<br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (compra posterior, cruce por email)<br>Desk: <code>GET /conversations</code> (tag=carrito / intervenci&oacute;n) &mdash; <i>a confirmar</i></span></span></span></div>
+        <div class="hval">$2.310.800 <small>CLP</small></div>
+        <div class="hsub"><b>87</b> carritos recuperados &middot; tasa de recuperaci&oacute;n <b>29%</b></div>
+      </div>
+    </div>
+
+    <!-- Efectividad del bot: 3 mini-metricas -->
+    <div class="mini-row">
+      <div class="mini">
+        <div class="mtop">Conversi&oacute;n del bot<span class="help">?<span class="tip">De cada 100 conversaciones que atendi&oacute; el bot, cu&aacute;ntas terminaron en compra. Compar&aacute; contra la conversi&oacute;n del sitio sin atenci&oacute;n: si el bot convierte m&aacute;s, ah&iacute; est&aacute; su valor.<span class="ep"><b>C&aacute;lculo:</b> compras_bot &divide; conversaciones_bot<br>Desk: <code>GET /conversations</code> (owner=bot) &mdash; <i>a confirmar</i><br>Shopify: <code>GET /orders.json</code></span></span></span></div>
+        <div class="mval g">24%</div>
+        <div class="msub">vs. <b>8%</b> del sitio sin atenci&oacute;n &middot; <span class="pos">3&times; mejor</span></div>
+      </div>
+      <div class="mini">
+        <div class="mtop">Ventas aut&oacute;nomas<span class="help">?<span class="tip">Porcentaje de ventas que el bot cerr&oacute; solo, sin que interviniera un humano. Mide cu&aacute;nto trabajo te ahorra: m&aacute;s autonom&iacute;a = menos carga operativa por la misma venta.<span class="ep"><b>C&aacute;lculo:</b> ventas_sin_handoff &divide; ventas_bot<br>Desk: <code>GET /conversations</code> (handoff=false) &mdash; <i>a confirmar</i></span></span></span></div>
+        <div class="mval b">71%</div>
+        <div class="msub"><b>131</b> de 184 compras sin tocar humano</div>
+      </div>
+      <div class="mini">
+        <div class="mtop">Costo por venta del bot<span class="help">?<span class="tip">Cu&aacute;nto cuesta cada venta que genera el bot (costo del plan &divide; compras cerradas por el bot). Mientras m&aacute;s bajo, m&aacute;s eficiente es la inversi&oacute;n.<span class="ep"><b>C&aacute;lculo:</b> costo_plan &divide; compras_bot<br>Costo del plan: contrato (manual)</span></span></span></div>
+        <div class="mval">$4.239</div>
+        <div class="msub">costo de adquisici&oacute;n por venta v&iacute;a bot</div>
+      </div>
+    </div>
+
+    <!-- Contexto: influenciado total -->
+    <div class="ctxbar">
+      <span class="ctxlabel"><span class="ic">&#128176;</span> Revenue total influenciado por atenci&oacute;n<span class="help">?<span class="tip">Paraguas amplio: toda la plata de compras donde el cliente habl&oacute; con atenci&oacute;n (bot o humano) antes de comprar, haya cerrado o no la venta esa conversaci&oacute;n. Incluye las dos cifras de arriba. M&aacute;s blanda para ROI, &uacute;til como contexto del alcance total.<span class="ep"><b>Endpoints:</b><br>Desk: <code>GET /conversations</code> (todas, con email/tel) &mdash; <i>a confirmar</i><br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (cruce y suma de total_price)</span></span></span></span>
+      <span class="ctxval">$8.420.300 <small>CLP</small></span>
+      <span class="ctxsub"><b>312</b> compras &middot; <b>26%</b> de la venta total</span>
+    </div>
+
+    <!-- 2 cruces que deciden -->
+    <div class="row2">
+      <div class="card">
+        <h3>&iquest;Conviene atender? &mdash; Ticket con Desk vs. sin Desk<span class="help">?<span class="tip">Compara el ticket promedio (AOV) de Shopify entre compras que tuvieron conversaci&oacute;n en Desk y compras sin conversaci&oacute;n. Si la barra "con conversaci&oacute;n" es m&aacute;s alta, atender sube el valor de la compra.<span class="ep"><b>Endpoints:</b><br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (total_price, customer.id)<br>Desk: <code>GET /conversations</code> (set de clientes con ticket) &mdash; <i>a confirmar</i><br>C&aacute;lculo: AOV del grupo con-ticket vs. sin-ticket</span></span></span></h3>
+        <div class="sub">Ticket promedio de Shopify seg&uacute;n si la compra tuvo conversaci&oacute;n previa</div>
+        <div class="aov">
+          <div class="col">
+            <div class="bar on" style="height:150px"></div>
+            <div class="val">$32.140</div>
+            <div class="lbl">Con conversaci&oacute;n</div>
+          </div>
+          <div class="col">
+            <div class="bar off" style="height:98px"></div>
+            <div class="val">$20.980</div>
+            <div class="lbl">Sin conversaci&oacute;n</div>
+          </div>
+        </div>
+        <span class="uplift">&#9650; +53% de ticket cuando hay atenci&oacute;n</span>
+      </div>
+
+      <div class="card">
+        <h3>&iquest;D&oacute;nde poner el foco? &mdash; Revenue por canal<span class="help">?<span class="tip">Revenue de Shopify agrupado por el canal donde ocurri&oacute; la conversaci&oacute;n en Desk (WhatsApp, webchat, Instagram, etc.). Muestra qu&eacute; canal de atenci&oacute;n genera m&aacute;s venta.<span class="ep"><b>Endpoints:</b><br>Desk: <code>GET /conversations</code> (campo channel) &mdash; <i>a confirmar</i><br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (total_price)<br>C&aacute;lculo: suma de revenue por channel</span></span></span></h3>
+        <div class="sub">Qu&eacute; canal de conversaci&oacute;n genera m&aacute;s venta</div>
+        <div class="chart-wrap"><canvas id="chCanal"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tiempo y correlacion -->
+    <div class="row2">
+      <div class="card">
+        <h3>&iquest;Cu&aacute;nto me demoro en vender? &mdash; Tiempo a compra<span class="help">?<span class="tip">Distribuci&oacute;n del tiempo entre el primer mensaje del ticket (Desk) y la compra (Shopify). Cada barra es un rango y la altura es cu&aacute;ntas compras cayeron ah&iacute;.<span class="ep"><b>Endpoints:</b><br>Desk: <code>GET /conversations</code> (created_at del 1er mensaje) &mdash; <i>a confirmar</i><br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (created_at)<br>C&aacute;lculo: order.created_at &minus; conversation.created_at</span></span></span></h3>
+        <div class="sub">Cu&aacute;ntas compras se cierran en cada rango de tiempo desde el 1er mensaje</div>
+        <div class="chart-wrap"><canvas id="chTiempo"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h3>&iquest;A mayor precio, conversaci&oacute;n m&aacute;s larga? &mdash; Valor vs. tiempo<span class="help">?<span class="tip">Cada punto es una compra: X = duraci&oacute;n de la conversaci&oacute;n (Desk), Y = monto de la orden (Shopify). La l&iacute;nea es la tendencia y "r" el coeficiente de correlaci&oacute;n: cerca de +1 = a m&aacute;s tiempo m&aacute;s plata; cerca de 0 = no hay relaci&oacute;n.<span class="ep"><b>Endpoints:</b><br>Desk: <code>GET /conversations</code> (first_msg_at, closed_at &rarr; duraci&oacute;n) &mdash; <i>a confirmar</i><br>Shopify: <code>GET /admin/api/2024-04/orders.json</code> (total_price)<br>C&aacute;lculo: Pearson(duraci&oacute;n, monto)</span></span></span></h3>
+        <div class="sub">Monto de la compra vs. duraci&oacute;n de la conversaci&oacute;n <span id="rval" style="font-weight:700;color:var(--blue)"></span></div>
+        <div class="chart-wrap"><canvas id="chScatter"></canvas></div>
+      </div>
+    </div>
+
+    <div class="footer-note">Maqueta &middot; datos de ejemplo &middot; Desk &times; Shopify</div>
+  </div>
+
+<script>
+function initCharts(){
+  if(typeof Chart==='undefined'){console.warn('Chart.js no cargó');return;}
+const blue='#2f6df6',orange='#e07a2a',gray='#c3cad6';
+Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color='#7a8190';
+
+new Chart(document.getElementById('chCanal'),{
+  type:'bar',
+  data:{labels:['WhatsApp','Webchat','Instagram','Facebook','Email'],
+    datasets:[{data:[4.10,1.85,1.20,0.78,0.49],
+      backgroundColor:['#25D366','#2f6df6','#e1306c','#1877f2','#7a8190'],
+      borderRadius:8,barPercentage:.62}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>'$'+c.parsed.y.toFixed(2)+'M CLP'}}},
+    scales:{x:{grid:{display:false}},
+      y:{grid:{color:'#f0f1f4'},beginAtZero:true,ticks:{callback:v=>'$'+v+'M'}}}}
+});
+
+// Tiempo a compra (histograma)
+new Chart(document.getElementById('chTiempo'),{
+  type:'bar',
+  data:{labels:['< 5 min','5-30 min','30 min-2 h','2-12 h','12-24 h','1-3 d','> 3 d'],
+    datasets:[{data:[34,58,71,49,27,18,9],
+      backgroundColor:'#2f6df6',borderRadius:7,barPercentage:.72}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>c.parsed.y+' compras'}}},
+    scales:{x:{grid:{display:false}},
+      y:{grid:{color:'#f0f1f4'},beginAtZero:true,title:{display:true,text:'Compras'}}}}
+});
+
+// Valor vs tiempo (scatter + tendencia + r)
+const pts=[
+  {x:2,y:14},{x:3,y:11},{x:4,y:19},{x:5,y:16},{x:6,y:22},{x:7,y:18},{x:8,y:27},
+  {x:9,y:24},{x:10,y:31},{x:12,y:29},{x:13,y:38},{x:15,y:34},{x:16,y:41},{x:18,y:37},
+  {x:20,y:46},{x:22,y:43},{x:24,y:52},{x:26,y:49},{x:28,y:58},{x:31,y:55},{x:34,y:64},
+  {x:6,y:9},{x:11,y:48},{x:19,y:25},{x:27,y:33},{x:14,y:21},{x:9,y:42},{x:23,y:60}
+];
+// correlacion de Pearson
+function pearson(p){
+  const n=p.length,sx=p.reduce((a,d)=>a+d.x,0),sy=p.reduce((a,d)=>a+d.y,0);
+  const sxy=p.reduce((a,d)=>a+d.x*d.y,0),sxx=p.reduce((a,d)=>a+d.x*d.x,0),syy=p.reduce((a,d)=>a+d.y*d.y,0);
+  return (n*sxy-sx*sy)/Math.sqrt((n*sxx-sx*sx)*(n*syy-sy*sy));
+}
+// regresion lineal
+function linreg(p){
+  const n=p.length,sx=p.reduce((a,d)=>a+d.x,0),sy=p.reduce((a,d)=>a+d.y,0);
+  const sxy=p.reduce((a,d)=>a+d.x*d.y,0),sxx=p.reduce((a,d)=>a+d.x*d.x,0);
+  const m=(n*sxy-sx*sy)/(n*sxx-sx*sx),b=(sy-m*sx)/n;
+  return {m,b};
+}
+const r=pearson(pts),{m,b}=linreg(pts);
+const xs=pts.map(d=>d.x),xmin=Math.min(...xs),xmax=Math.max(...xs);
+const trend=[{x:xmin,y:m*xmin+b},{x:xmax,y:m*xmax+b}];
+document.getElementById('rval').textContent=' · r = '+r.toFixed(2)+(r>.6?' (correlación fuerte)':r>.3?' (correlación moderada)':' (correlación débil)');
+
+new Chart(document.getElementById('chScatter'),{
+  data:{datasets:[
+    {type:'scatter',label:'Compras',data:pts,backgroundColor:'rgba(47,109,246,.55)',pointRadius:5,pointHoverRadius:7},
+    {type:'line',label:'Tendencia',data:trend,borderColor:'#e07a2a',borderWidth:2.4,borderDash:[6,4],pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>c.raw.x+' min · $'+c.raw.y+'K CLP'}}},
+    scales:{
+      x:{grid:{color:'#f0f1f4'},beginAtZero:true,title:{display:true,text:'Duración conversación (min)'}},
+      y:{grid:{color:'#f0f1f4'},beginAtZero:true,title:{display:true,text:'Monto compra (K CLP)'}}}}
+});
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initCharts);
+}else{
+  initCharts();
+}
+</script>
+
+<style media="print">
+  @page{size:A4 landscape;margin:10mm;}
+  body{background:#fff;}
+  .topnav,.sidebar,.topicons,.funnel{display:none;}
+  .shell{margin-left:0;padding:0;}
+  .hero,.splitcard,.card{break-inside:avoid;box-shadow:none;}
+</style>
+</body>
+</html>
